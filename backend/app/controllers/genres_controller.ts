@@ -4,7 +4,9 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class GenresController {
   /**
-   * Display a list of resource
+   * @index
+   * @summary List all genres
+   * @responseBody 200 - <GenreResponse[]>
    */
   async index({ response }: HttpContext) {
     const genres = await Genre.query().orderBy('name')
@@ -12,7 +14,11 @@ export default class GenresController {
   }
 
   /**
-   * Handle form submission for the create action
+   * @store
+   * @summary Create a genre
+   * @requestBody <createGenreValidator>.append("name":"Fantastique")
+   * @responseBody 201 - <GenreResponse>
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async store({ request, response }: HttpContext) {
     const payload = await request.validateUsing(createGenreValidator)
@@ -21,7 +27,10 @@ export default class GenresController {
   }
 
   /**
-   * Show individual record
+   * @show
+   * @summary Get one genre
+   * @responseBody 200 - <GenreResponse>
+   * @responseBody 404 - <MessageResponse> - Genre not found
    */
   async show({ params, response }: HttpContext) {
     const genre = await Genre.findOrFail(params.id)
@@ -29,7 +38,12 @@ export default class GenresController {
   }
 
   /**
-   * Handle form submission for the edit action
+   * @update
+   * @summary Update a genre
+   * @requestBody <updateGenreValidator>.append("name":"Fantastique")
+   * @responseBody 200 - <GenreResponse>
+   * @responseBody 404 - <MessageResponse> - Genre not found
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async update({ params, request, response }: HttpContext) {
     const genre = await Genre.findOrFail(params.id)
@@ -43,7 +57,11 @@ export default class GenresController {
   }
 
   /**
-   * Delete record
+   * @destroy
+   * @summary Delete a genre
+   * @responseBody 204 - No content - Genre deleted
+   * @responseBody 404 - <MessageResponse> - Genre not found
+   * @responseBody 409 - <ErrorResponse> - Books are still linked to this genre
    */
   async destroy({ params, response }: HttpContext) {
     const genre = await Genre.findOrFail(params.id)

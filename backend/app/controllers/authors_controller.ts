@@ -4,7 +4,9 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class AuthorsController {
   /**
-   * Display a list of resource
+   * @index
+   * @summary List all authors
+   * @responseBody 200 - <AuthorResponse[]>
    */
   async index({ response }: HttpContext) {
     const authors = await Author.query().orderBy('lastname').orderBy('firstname')
@@ -12,7 +14,11 @@ export default class AuthorsController {
   }
 
   /**
-   * Handle form submission for the create action
+   * @store
+   * @summary Create an author
+   * @requestBody <createAuthorValidator>.append("firstname":"Frank","lastname":"Herbert")
+   * @responseBody 201 - <AuthorResponse>
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async store({ request, response }: HttpContext) {
     const payload = await request.validateUsing(createAuthorValidator)
@@ -21,7 +27,10 @@ export default class AuthorsController {
   }
 
   /**
-   * Show individual record
+   * @show
+   * @summary Get one author
+   * @responseBody 200 - <AuthorResponse>
+   * @responseBody 404 - <MessageResponse> - Author not found
    */
   async show({ params, response }: HttpContext) {
     const author = await Author.findOrFail(params.id)
@@ -29,7 +38,12 @@ export default class AuthorsController {
   }
 
   /**
-   * Handle form submission for the edit action
+   * @update
+   * @summary Update an author
+   * @requestBody <updateAuthorValidator>.append("firstname":"Frank","lastname":"Herbert")
+   * @responseBody 200 - <AuthorResponse>
+   * @responseBody 404 - <MessageResponse> - Author not found
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async update({ params, request, response }: HttpContext) {
     const author = await Author.findOrFail(params.id)
@@ -40,7 +54,11 @@ export default class AuthorsController {
   }
 
   /**
-   * Delete record
+   * @destroy
+   * @summary Delete an author
+   * @responseBody 204 - No content - Author deleted
+   * @responseBody 404 - <MessageResponse> - Author not found
+   * @responseBody 409 - <ErrorResponse> - Books are still linked to this author
    */
   async destroy({ params, response }: HttpContext) {
     const author = await Author.findOrFail(params.id)

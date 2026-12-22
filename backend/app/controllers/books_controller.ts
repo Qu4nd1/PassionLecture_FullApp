@@ -5,7 +5,10 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class BooksController {
   /**
-   * Display a list of resource
+   * @index
+   * @summary List all books (search by title)
+   * @paramQuery search - Part of the title - @type(string)
+   * @responseBody 200 - <BookDetailResponse[]>
    */
   async index({ response, request }: HttpContext) {
     const filter = request.input('search')
@@ -22,7 +25,9 @@ export default class BooksController {
     return response.ok(books)
   }
   /**
-   *
+   * @latest
+   * @summary List the 5 latest books
+   * @responseBody 200 - <BookDetailResponse[]>
    */
   async latest({ response }: HttpContext) {
     const books = await Book.query()
@@ -35,7 +40,11 @@ export default class BooksController {
     return response.ok(books)
   }
   /**
-   * Handle form submission for the create action
+   * @store
+   * @summary Create a book
+   * @requestBody <createBookValidator>.append("title":"Dune","numberOfPages":412,"summary":"Resume","editorName":"Pocket","releaseYear":1965,"genreId":1,"authorId":1,"coverImage":"/images/covers/dune.jpg","extract":"/extract/dune.pdf")
+   * @responseBody 201 - <BookResponse>
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async store({ request, response, auth }: HttpContext) {
     const payload = await request.validateUsing(createBookValidator)
@@ -45,7 +54,10 @@ export default class BooksController {
   }
 
   /**
-   * Show individual record
+   * @show
+   * @summary Get one book
+   * @responseBody 200 - <BookDetailResponse>
+   * @responseBody 404 - <MessageResponse> - Book not found
    */
   async show({ params, response }: HttpContext) {
     const book = await Book.query()
@@ -59,7 +71,12 @@ export default class BooksController {
   }
 
   /**
-   * Handle form submission for the edit action
+   * @update
+   * @summary Update a book (owner or admin)
+   * @requestBody <updateBookValidator>.append("title":"Dune","numberOfPages":412,"summary":"Resume","editorName":"Pocket","releaseYear":1965,"genreId":1,"authorId":1,"coverImage":"/images/covers/dune.jpg","extract":"/extract/dune.pdf")
+   * @responseBody 200 - <BookResponse>
+   * @responseBody 404 - <MessageResponse> - Book not found
+   * @responseBody 422 - <ErrorResponse> - Validation error
    */
   async update({ params, request, bouncer, response }: HttpContext) {
     const book = await Book.findOrFail(params.id)
@@ -72,7 +89,10 @@ export default class BooksController {
   }
 
   /**
-   * Delete record
+   * @destroy
+   * @summary Delete a book (owner or admin)
+   * @responseBody 204 - No content - Book deleted
+   * @responseBody 404 - <MessageResponse> - Book not found
    */
   async destroy({ params, bouncer, response }: HttpContext) {
     const book = await Book.findOrFail(params.id)

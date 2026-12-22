@@ -4,6 +4,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 
 export default class AccessTokensController {
+  /**
+   * @store
+   * @summary Log in and get a token
+   * @requestBody <loginValidator>.append("email":"user@example.ch","password":"lambda")
+   * @responseBody 200 - <AuthResponse>
+   * @responseBody 400 - <ErrorResponse> - Invalid credentials
+   * @responseBody 422 - <ErrorResponse> - Validation error
+   */
   async store({ request, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
@@ -16,6 +24,11 @@ export default class AccessTokensController {
     })
   }
 
+  /**
+   * @destroy
+   * @summary Log out (delete the token)
+   * @responseBody 200 - <MessageResponse>
+   */
   async destroy({ auth }: HttpContext) {
     const user = auth.getUserOrFail()
     if (user.currentAccessToken) {

@@ -4,6 +4,13 @@ import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 
 export default class NewAccountController {
+  /**
+   * @store
+   * @summary Create an account and get a token
+   * @requestBody <signupValidator>.append("fullName":"Jane","email":"jane@example.ch","password":"password123","passwordConfirmation":"password123")
+   * @responseBody 200 - <AuthResponse>
+   * @responseBody 422 - <ErrorResponse> - Validation error
+   */
   async store({ request, serialize }: HttpContext) {
     const { fullName, email, password } = await request.validateUsing(signupValidator)
 
