@@ -65,8 +65,13 @@ onMounted(async () => {
         <h2>Derniers ajouts</h2>
         <RouterLink :to="{ name: 'books' }">Voir tout</RouterLink>
       </div>
-      <a class="book-card" v-for="book in latestBooks" :key="book.id"
-        ><div class="book-card-cover">
+      <RouterLink
+        class="book-card"
+        v-for="book in latestBooks"
+        :key="book.id"
+        :to="{ name: 'book-detail', params: { id: book.id } }"
+      >
+        <div class="book-card-cover">
           <img :src="book.coverImage" :alt="book.title" />
         </div>
         <div>
@@ -78,7 +83,7 @@ onMounted(async () => {
             ><span class="rating" v-if="avgRatings(book)">★ {{ avgRatings(book) }}/5</span>
           </div>
         </div>
-      </a>
+      </RouterLink>
     </section>
   </main>
 </template>
