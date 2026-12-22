@@ -10,8 +10,9 @@ function saveToken(response) {
   isLoggedIn.value = true
 }
 
-export const createAcc = (user) => {
-  return apiClient.post('/users', user)
+export const createAcc = async (user) => {
+  const response = await api.post('/auth/signup', user)
+  saveToken(response)
 }
 
 export const login = async (credentials) => {
