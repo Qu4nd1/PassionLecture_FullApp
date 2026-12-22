@@ -1,0 +1,30 @@
+info:
+  name: Delete Rating
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{path}}/ratings/:id"
+  params:
+    - name: id
+      value: "{{newRatingId}}"
+      type: path
+  auth:
+    type: bearer
+    token: "{{tokenNewUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,40 @@
+info:
+  name: Put Modify Rating
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{path}}/ratings/:id"
+  params:
+    - name: id
+      value: "{{newRatingId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 5
+      }
+  auth:
+    type: bearer
+    token: "{{tokenNewUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("rating is updated", function () {
+          expect(Number(res.getBody().rating)).to.equal(5);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

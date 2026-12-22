@@ -1,26 +1,42 @@
 info:
   name: Post New Book
   type: http
-  seq: 1
+  seq: 6
 
 http:
   method: POST
-  url: '{{path}}/books'
+  url: "{{path}}/books"
   body:
     type: json
     data: |-
       {
-          "title": "test",
-          "numberOfPages": 404,
-          "summary": "test",
-          "editorName": "root",
-          "releaseYear": 404,
-          "genreId": 1,
-          "authorId": 1
+        "title": "Bruno test book",
+        "numberOfPages": 404,
+        "summary": "Created by the Bruno collection",
+        "editorName": "Bruno",
+        "releaseYear": 2025,
+        "genreId": {{genreId}},
+        "authorId": {{authorId}},
+        "coverImage": "/images/covers/dune.jpg",
+        "extract": "/extract/dune.pdf"
       }
   auth:
     type: bearer
-    token: oat_Mw.ZThobkNHNllFa0ZSdU9LOUozM1paeHVYQ0xFMU9GQVAwNmRjU3dRcDIzNjg3NDgxODM
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("newBookId", res.getBody().id);
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("returns the created book", function () {
+          expect(res.getBody().title).to.equal("Bruno test book");
+        });
 
 settings:
   encodeUrl: true

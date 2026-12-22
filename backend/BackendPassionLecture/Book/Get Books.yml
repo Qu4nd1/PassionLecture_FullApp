@@ -8,6 +8,26 @@ http:
   url: "{{path}}/books"
   auth: inherit
 
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("bookId", res.getBody()[0].id);
+        bru.setVar("authorId", res.getBody()[0].authorId);
+        bru.setVar("genreId", res.getBody()[0].genreId);
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns books with author, genre and average", function () {
+          expect(res.getBody()).to.be.an("array").that.is.not.empty;
+          const book = res.getBody()[0];
+          expect(book).to.include.keys("title", "author", "genre", "meta");
+          expect(book.meta).to.include.keys("averageRating", "ratingsCount");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

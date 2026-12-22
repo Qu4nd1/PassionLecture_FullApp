@@ -1,0 +1,36 @@
+info:
+  name: Put Rating of another user (403)
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{path}}/ratings/:id"
+  params:
+    - name: id
+      value: "{{newRatingId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 1
+      }
+  auth:
+    type: bearer
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

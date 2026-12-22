@@ -1,11 +1,24 @@
 info:
   name: Get Authors
   type: http
+  seq: 1
 
 http:
   method: GET
   url: "{{path}}/authors"
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns a list", function () {
+          expect(res.getBody()).to.be.an("array").that.is.not.empty;
+        });
 
 settings:
   encodeUrl: true

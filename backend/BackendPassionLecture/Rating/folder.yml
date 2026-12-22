@@ -1,5 +1,6 @@
 info:
   name: Rating
   type: folder
+  seq: 5
 
 request: {}

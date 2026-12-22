@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: '{{path}}/auth/login'
+  url: "{{path}}/auth/login"
   body:
     type: json
     data: |-
@@ -14,6 +14,20 @@ http:
         "password": "lambda"
       }
   auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("tokenUser", res.getBody().data.token);
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns an OAT token", function () {
+          expect(res.getBody().data.token).to.match(/^oat_/);
+        });
 
 settings:
   encodeUrl: true

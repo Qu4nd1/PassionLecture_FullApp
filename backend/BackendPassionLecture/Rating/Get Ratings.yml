@@ -5,12 +5,24 @@ info:
 
 http:
   method: GET
-  url: '{{path}}/books/:book_id/ratings'
+  url: "{{path}}/books/:book_id/ratings"
   params:
     - name: book_id
-      value: '1'
+      value: "{{bookId}}"
       type: path
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns a list", function () {
+          expect(res.getBody()).to.be.an("array");
+        });
 
 settings:
   encodeUrl: true

@@ -1,0 +1,39 @@
+info:
+  name: Post New Author
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{path}}/authors"
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Bruno",
+        "lastname": "Test"
+      }
+  auth:
+    type: bearer
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("newAuthorId", res.getBody().id);
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("returns the created author", function () {
+          expect(res.getBody().lastname).to.equal("Test");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

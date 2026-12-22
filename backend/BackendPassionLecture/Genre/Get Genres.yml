@@ -1,0 +1,30 @@
+info:
+  name: Get Genres
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{path}}/genres"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("genreName", res.getBody()[0].name);
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns a list", function () {
+          expect(res.getBody()).to.be.an("array").that.is.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

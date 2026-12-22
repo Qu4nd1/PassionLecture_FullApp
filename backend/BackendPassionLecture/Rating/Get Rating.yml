@@ -1,0 +1,32 @@
+info:
+  name: Get Rating
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{path}}/ratings/:id"
+  params:
+    - name: id
+      value: "{{newRatingId}}"
+      type: path
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("returns the requested rating", function () {
+          expect(res.getBody().id).to.equal(bru.getVar("newRatingId"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

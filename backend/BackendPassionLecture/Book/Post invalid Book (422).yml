@@ -1,0 +1,42 @@
+info:
+  name: Post invalid Book (422)
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{path}}/books"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno test book",
+        "numberOfPages": 0,
+        "summary": "Invalid number of pages",
+        "editorName": "Bruno",
+        "releaseYear": 2025,
+        "genreId": {{genreId}},
+        "authorId": {{authorId}}
+      }
+  auth:
+    type: bearer
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+        test("error is on numberOfPages", function () {
+          expect(res.getBody().errors[0].field).to.equal("numberOfPages");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

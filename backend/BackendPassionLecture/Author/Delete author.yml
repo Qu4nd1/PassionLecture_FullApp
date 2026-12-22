@@ -1,21 +1,26 @@
 info:
   name: Delete author
   type: http
-  seq: 1
+  seq: 9
 
 http:
   method: DELETE
-  url: '{{path}}/authors/:id'
+  url: "{{path}}/authors/:id"
   params:
     - name: id
-      value: '11'
+      value: "{{newAuthorId}}"
       type: path
-  body:
-    type: json
-    data: ''
   auth:
     type: bearer
-    token: oat_Mg.SnpLX3ZIZzlsZFNzX2F6YWRGQkoxQ0RpZUlXanVmVlNDSWRaZ2ZELTM1ODk4OTU2MDc
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
 
 settings:
   encodeUrl: true

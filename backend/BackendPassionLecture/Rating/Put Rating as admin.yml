@@ -1,0 +1,40 @@
+info:
+  name: Put Rating as admin
+  type: http
+  seq: 9
+
+http:
+  method: PUT
+  url: "{{path}}/ratings/:id"
+  params:
+    - name: id
+      value: "{{newRatingId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "comment": "Edited by admin"
+      }
+  auth:
+    type: bearer
+    token: "{{tokenAdmin}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("comment is updated", function () {
+          expect(res.getBody().comment).to.equal("Edited by admin");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

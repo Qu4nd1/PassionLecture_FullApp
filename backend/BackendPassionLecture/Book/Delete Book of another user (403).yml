@@ -1,0 +1,30 @@
+info:
+  name: Delete Book of another user (403)
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: "{{path}}/books/:id"
+  params:
+    - name: id
+      value: "{{newBookId}}"
+      type: path
+  auth:
+    type: bearer
+    token: "{{tokenNewUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

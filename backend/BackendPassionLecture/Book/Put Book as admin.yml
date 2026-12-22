@@ -1,0 +1,40 @@
+info:
+  name: Put Book as admin
+  type: http
+  seq: 11
+
+http:
+  method: PUT
+  url: "{{path}}/books/:id"
+  params:
+    - name: id
+      value: "{{newBookId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Edited by admin"
+      }
+  auth:
+    type: bearer
+    token: "{{tokenAdmin}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("title is updated", function () {
+          expect(res.getBody().title).to.equal("Edited by admin");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

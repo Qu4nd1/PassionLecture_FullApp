@@ -1,14 +1,14 @@
 info:
   name: Put Modify Book
   type: http
-  seq: 1
+  seq: 9
 
 http:
   method: PUT
-  url: '{{path}}/books/:id'
+  url: "{{path}}/books/:id"
   params:
     - name: id
-      value: '1'
+      value: "{{newBookId}}"
       type: path
   body:
     type: json
@@ -18,7 +18,19 @@ http:
       }
   auth:
     type: bearer
-    token: oat_Mg.NnlDOGlScUt4SXNMaXNNTmp3azEtODlZUHIzbkJFQ0JGSWt2b2VNNjIyMjAwNDQyOTE
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("release year is updated", function () {
+          expect(res.getBody().releaseYear).to.equal(2005);
+        });
 
 settings:
   encodeUrl: true

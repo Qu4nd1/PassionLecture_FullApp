@@ -1,0 +1,41 @@
+info:
+  name: Post invalid Rating (422)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{path}}/books/:book_id/ratings"
+  params:
+    - name: book_id
+      value: "{{bookId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 6,
+        "comment": "Too high"
+      }
+  auth:
+    type: bearer
+    token: "{{tokenNewUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+        test("error is on rating", function () {
+          expect(res.getBody().errors[0].field).to.equal("rating");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

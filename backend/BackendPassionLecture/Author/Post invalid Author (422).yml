@@ -1,0 +1,36 @@
+info:
+  name: Post invalid Author (422)
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{path}}/authors"
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Bruno"
+      }
+  auth:
+    type: bearer
+    token: "{{tokenUser}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+        test("error is on lastname", function () {
+          expect(res.getBody().errors[0].field).to.equal("lastname");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
