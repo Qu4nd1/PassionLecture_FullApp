@@ -8,6 +8,9 @@ const average = computed(() => {
   const total = props.ratings.reduce((sum, r) => sum + r.rating, 0)
   return (total / props.ratings.length).toFixed(1)
 })
+function formatDate(date) {
+  return new Date(date).toLocaleString('fr-CH', { dateStyle: 'long', timeStyle: 'short' })
+}
 </script>
 <template>
   <div class="comments-header">
@@ -18,7 +21,7 @@ const average = computed(() => {
     <div class="comment-top">
       <div class="avatar">{{ (rating.user?.fullName || 'A').charAt(0).toUpperCase() }}</div>
       <strong>{{ rating.user?.fullName || 'Anonyme' }}</strong
-      ><span class="date">{{ rating.createdAt }}</span>
+      ><span class="date">{{ formatDate(rating.createdAt) }}</span>
     </div>
     <p>{{ rating.comment }}</p>
   </article>
