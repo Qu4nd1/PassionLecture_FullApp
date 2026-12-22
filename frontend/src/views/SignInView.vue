@@ -1,42 +1,66 @@
 <script setup>
-import { createAcc } from '@/services/userService';
-import {ref} from 'vue'
+import { createAcc } from '@/services/userService'
+import { getErrorMessage } from '@/services/api'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const account = ref({
-  pseudo: '',
-  mail: '',
-  mdp:''
+  fullName: '',
+  email: '',
+  password: '',
+  passwordConfirmation: '',
 })
+const error = ref('')
 
-async function handleSubmit(){
-  await createAcc(account.value)
+async function handleSubmit() {
+  error.value = ''
+  try {
+    await createAcc(account.value)
+    router.push({ name: 'myBooks' })
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
 }
 </script>
 <template>
-      <main class="auth-page">
-        <div class="auth-card">
-          <p class="logo">Bibliothèque</p>
-          <p class="tagline">créez votre compte</p>
-          <form @submit.prevent="handleSubmit">
-            <div>
-              <label class="field-label">Pseudo</label><input v-model="account.pseudo" class="field-input" required />
-            </div>
-            <div>
-              <label class="field-label">Adresse e-mail</label
-              ><input v-model="account.mail" type="email" class="field-input" required />
-            </div>
-            <div>
-              <label class="field-label">Mot de passe</label
-              ><input v-model="account.mdp" type="password" class="field-input" required />
-            </div>
-            <div>
-              <label class="field-label">Confirmer le mot de passe</label
-              ><input type="password" class="field-input" required />
-            </div>
-            <button @class="btn-rust" type="submit">Créer mon compte</button>
-          </form>
+  <main class="auth-page">
+    <div class="auth-card">
+      <p class="logo">Bibliothèque</p>
+      <p class="tagline">créez votre compte</p>
+      <form @submit.prevent="handleSubmit">
+        <div>
+          <label class="field-label">Pseudo</label
+          ><input v-model="account.fullName" class="field-input" required />
         </div>
-      </main>
+        <div>
+          <label class="field-label">Adresse e-mail</label
+          ><input v-model="account.email" type="email" class="field-input" required />
+        </div>
+        <div>
+          <label class="field-label">Mot de passe</label
+          ><input
+            v-model="account.password"
+            minlength="8"
+            type="password"
+            class="field-input"
+            required
+          />
+        </div>
+        <div>
+          <label class="field-label">Confirmer le mot de passe</label
+          ><input
+            v-model="account.passwordConfirmation"
+            type="password"
+            class="field-input"
+            required
+          />
+        </div>
+        <p v-if="error" style="color: #b3261e">{{ error }}</p>
+        <button class="btn-rust" type="submit">Créer mon compte</button>
+      </form>
+    </div>
+  </main>
 </template>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');

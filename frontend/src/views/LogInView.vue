@@ -1,4 +1,22 @@
 <script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '@/services/userService'
+import { getErrorMessage } from '@/services/api'
+
+const router = useRouter()
+const credentials = ref({ email: '', password: '' })
+const error = ref('')
+
+async function handleSubmit() {
+  error.value = ''
+  try {
+    await login(credentials.value)
+    router.push({ name: 'myBooks' })
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
+}
 </script>
 <template>
   <!doctype html>
@@ -13,15 +31,16 @@
         <div class="auth-card">
           <p class="logo">Bibliothèque</p>
           <p class="tagline">partagez ce qui vous a marqué</p>
-          <form>
+          <form @submit.prevent="handleSubmit">
             <div>
               <label class="field-label">Adresse e-mail</label
-              ><input type="email" class="field-input" required />
+              ><input v-model="credentials.email" type="email" class="field-input" required />
             </div>
             <div>
               <label class="field-label">Mot de passe</label
-              ><input type="password" class="field-input" required />
+              ><input v-model="credentials.password" type="password" class="field-input" required />
             </div>
+            <p v-if="error" style="color: #b3261e">{{ error }}</p>
             <button class="btn-rust" type="submit">Se connecter</button>
           </form>
           <p style="text-align: center; margin-top: 1rem; color: var(--color-dust)">

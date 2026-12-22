@@ -1,29 +1,16 @@
 <script setup>
 import BookCataloguePreview from '@/components/BookCataloguePreview.vue'
-import { getRatings } from '@/services/RatingService'
-import { computed, ref, onMounted } from 'vue'
 
 const props = defineProps({
   books: Array,
   genre: String,
 })
 
-const ratings = ref([])
-
-const averageByBook = computed(() => {
-  const sums = {}
-  for (const r of ratings.value) {
-    sums[r.bookId] ??= { total: 0, count: 0 }
-    sums[r.bookId].total += r.rating
-    sums[r.bookId].count++
-  }
-  const result = {}
-  for (const id in sums) {
-    result[id] = Math.round((sums[id].total / sums[id].count) * 10) / 10
-  }
-  console.log(result)
-  return result
-})
+// la moyenne est calculée par l'API (withAggregate)
+function average(book) {
+  if (book.meta?.averageRating == null) return null
+  return Math.round(Number(book.meta.averageRating) * 10) / 10
+}
 </script>
 <template>
   <section class="genre-section">
@@ -36,7 +23,7 @@ const averageByBook = computed(() => {
         v-for="book in books"
         :key="book.id"
         :book="book"
-        :rating="averageByBook[book.id] ?? null"
+        :rating="average(book)"
       />
     </div>
   </section>

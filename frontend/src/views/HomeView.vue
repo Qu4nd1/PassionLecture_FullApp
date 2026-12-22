@@ -1,34 +1,30 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { getBooks } from '@/services/BookService'
-import { getRatings } from '@/services/RatingService'
+import { getBooks, getLatestBooks } from '@/services/BookService'
 import { getGenres } from '@/services/GenreService'
 
 const books = ref([])
 const genres = ref([])
-const ratings = ref([])
+const latestBooks = ref([])
 
-const latestBooks = computed(() => {
-  return books.value.slice(-5).reverse()
+// nombre total de commentaires = somme des ratingsCount envoyés par l'API
+const ratingsCount = computed(() => {
+  return books.value.reduce((sum, book) => sum + Number(book.meta?.ratingsCount ?? 0), 0)
 })
 
-const avgRatings = (id) => {
-  const bookRatings = ratings.value.filter((r) => r.bookId === id)
-  if (bookRatings.length === 0) return null
-  const totalRating = bookRatings.reduce((sum, r) => sum + r.rating, 0)
-  return (totalRating / bookRatings.length).toFixed(1)
+// la moyenne est calculée par l'API (withAggregate), on l'arrondit juste
+const avgRatings = (book) => {
+  if (book.meta?.averageRating == null) return null
+  return Number(book.meta.averageRating).toFixed(1)
 }
 
 onMounted(async () => {
   const responseGenre = await getGenres()
-  console.log(responseGenre)
   genres.value = responseGenre.data
-  const responseRating = await getRatings()
-  console.log(responseRating)
-  ratings.value = responseRating.data
   const responseBooks = await getBooks()
-  console.log(responseBooks)
   books.value = responseBooks.data
+  const responseLatest = await getLatestBooks()
+  latestBooks.value = responseLatest.data
 })
 </script>
 
@@ -60,7 +56,7 @@ onMounted(async () => {
         ><span>Genres</span>
       </div>
       <div>
-        <strong>{{ ratings.length }}</strong
+        <strong>{{ ratingsCount }}</strong
         ><span>Commentaires</span>
       </div>
     </section>
@@ -75,11 +71,11 @@ onMounted(async () => {
         </div>
         <div>
           <h3 class="book-card-title">{{ book.title }}</h3>
-          <p class="book-card-author">{{ book.writerName }} {{ book.writerSurname }}</p>
+          <p class="book-card-author">{{ book.author?.firstname }} {{ book.author?.lastname }}</p>
           <p class="book-card-excerpt">{{ book.summary }}</p>
           <div class="book-card-meta">
-            <span class="genre-pill">{{ book.categorie }}</span
-            ><span class="rating" v-if="avgRatings(book.id)">★ {{ avgRatings(book.id) }}/5</span>
+            <span class="genre-pill">{{ book.genre?.name }}</span
+            ><span class="rating" v-if="avgRatings(book)">★ {{ avgRatings(book) }}/5</span>
           </div>
         </div>
       </a>

@@ -1,10 +1,13 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { deleteMyBook, getMyBooks } from '@/services/BookService'
+import { deleteMyBook, getBooks } from '@/services/BookService'
+import { getProfile } from '@/services/userService'
+import { getErrorMessage } from '@/services/api'
 import MyBooksPreview from '@/components/MyBookPreview.vue'
 
 const myBooks = ref([])
+const error = ref('')
 const router = useRouter()
 
 function goToUpdate(id) {
@@ -12,20 +15,28 @@ function goToUpdate(id) {
 }
 
 async function handleDelete(book) {
+  error.value = ''
   try {
     await deleteMyBook(book.id)
     myBooks.value = myBooks.value.filter((b) => b.id !== book.id) // update the UI
     console.log(`The book named "${book.title}" was deleted successfully!`)
   } catch (err) {
-    console.error('Failed to delete the book:', err)
+    error.value = getErrorMessage(err)
   }
 }
 onMounted(async () => {
   try {
-    const response = await getMyBooks()
-    myBooks.value = response.data
+    // on garde seulement les livres de l'utilisateur connecté
+    const profile = await getProfile()
+    const response = await getBooks()
+    myBooks.value = response.data.filter((b) => b.userId === profile.data.data.id)
   } catch (err) {
-    console.error('Failed to load books:', err)
+    // pas connecté (401) -> page de connexion
+    if (err.response?.status === 401) {
+      router.push({ name: 'login' })
+    } else {
+      error.value = getErrorMessage(err)
+    }
   }
 })
 </script>
@@ -40,6 +51,7 @@ onMounted(async () => {
         <RouterLink :to="{ name: 'add-book' }">+ Ajouter un livre</RouterLink>
       </button>
     </div>
+    <p v-if="error" style="color: #b3261e">{{ error }}</p>
     <MyBooksPreview :my-books="myBooks" @handle-delete="handleDelete" @handle-update="goToUpdate" />
   </main>
 </template>

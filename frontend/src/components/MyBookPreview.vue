@@ -5,7 +5,7 @@ const props = defineProps({
 
 const emits = defineEmits(['handle-delete', 'handle-update'])
 function goToUpdate(id) {
-    emits('handle-update', id)
+  emits('handle-update', id)
 }
 function handleDelete(myBook) {
   emits('handle-delete', myBook)
@@ -19,8 +19,8 @@ function handleDelete(myBook) {
       </RouterLink>
       <div class="card-info">
         <p class="title">{{ myBook.title }}</p>
-        <p class="author">{{ myBook.writerSurname }} {{ myBook.writerName }}</p>
-        <span class="genre-pill">{{ myBook.categorie }}</span>
+        <p class="author">{{ myBook.author?.firstname }} {{ myBook.author?.lastname }}</p>
+        <span class="genre-pill">{{ myBook.genre?.name }}</span>
       </div>
       <div class="card-actions">
         <button class="btn-ghost" @click="goToUpdate(myBook.id)">Modifier</button>

@@ -1,15 +1,23 @@
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps(['ratings'])
+
+const average = computed(() => {
+  if (props.ratings.length === 0) return null
+  const total = props.ratings.reduce((sum, r) => sum + r.rating, 0)
+  return (total / props.ratings.length).toFixed(1)
+})
 </script>
 <template>
   <div class="comments-header">
     <h2>Commentaires ({{ ratings.length }})</h2>
-    <span>★★★★★ 4.5 / 5</span>
+    <span v-if="average">★ {{ average }} / 5</span>
   </div>
   <article class="comment-item" v-for="rating in ratings" :key="rating.id">
     <div class="comment-top">
-      <div class="avatar">{{ rating.user?.fullName || '' }}</div>
-      <strong>{{ rating.user?.fullName }}</strong
+      <div class="avatar">{{ (rating.user?.fullName || 'A').charAt(0).toUpperCase() }}</div>
+      <strong>{{ rating.user?.fullName || 'Anonyme' }}</strong
       ><span class="date">{{ rating.createdAt }}</span>
     </div>
     <p>{{ rating.comment }}</p>

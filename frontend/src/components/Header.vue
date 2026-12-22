@@ -1,7 +1,12 @@
 <script setup>
-import { getGenres } from '@/services/GenreService'
-import { onMounted, ref } from 'vue'
-const genres = ref([])
+import { useRouter } from 'vue-router'
+import { isLoggedIn, logout } from '@/services/userService'
+
+const router = useRouter()
+async function handleLogout() {
+  await logout()
+  router.push({ name: 'home' })
+}
 </script>
 <template>
   <main class="nav-root">
@@ -11,7 +16,8 @@ const genres = ref([])
         <RouterLink :to="{ name: 'home' }">Accueil</RouterLink>
         <RouterLink :to="{ name: 'books' }">Catalogue</RouterLink>
         <RouterLink :to="{ name: 'myBooks' }">Mes livres</RouterLink>
-        <RouterLink :to="{ name: 'login' }">Se connecter</RouterLink>
+        <RouterLink v-if="!isLoggedIn" :to="{ name: 'login' }">Se connecter</RouterLink>
+        <a v-else href="#" @click.prevent="handleLogout">Se déconnecter</a>
       </nav>
     </div>
   </main>

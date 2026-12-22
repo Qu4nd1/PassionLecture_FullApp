@@ -1,6 +1,8 @@
 <script setup>
 import { getBook, updateBook } from '@/services/BookService'
 import { getGenres } from '@/services/GenreService'
+import { getAuthors } from '@/services/AuthorService'
+import { getErrorMessage } from '@/services/api'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -8,103 +10,113 @@ const route = useRoute()
 const router = useRouter()
 const id = Number(route.params.id)
 
-const userId = ref()
 const genres = ref([])
+const authors = ref([])
+const error = ref('')
 
 const title = ref()
-const categorie = ref()
+const genreId = ref()
+const authorId = ref()
 const numberOfPages = ref()
 const extract = ref()
 const summary = ref()
-const writerName = ref()
-const writerSurname = ref()
 const editorName = ref()
 const releaseYear = ref()
 const coverImage = ref()
 
-
-
 onMounted(async () => {
-    const responseGenre = await getGenres()
-    genres.value = responseGenre.data
-    const response = await getBook(id)
-    const book = response.data
-    userId.value = book.userId
-    title.value = book.title
-    categorie.value = book.categorie
-    numberOfPages.value = book.numberOfPages
-    extract.value = book.extract
-    summary.value = book.summary
-    writerName.value = book.writerName
-    writerSurname.value = book.writerSurname
-    editorName.value = book.editorName
-    releaseYear.value = book.releaseYear
-    coverImage.value = book.coverImage
+  const responseGenre = await getGenres()
+  genres.value = responseGenre.data
+  const responseAuthors = await getAuthors()
+  authors.value = responseAuthors.data
+  const response = await getBook(id)
+  const book = response.data
+  title.value = book.title
+  genreId.value = book.genreId
+  authorId.value = book.authorId
+  numberOfPages.value = book.numberOfPages
+  extract.value = book.extract
+  summary.value = book.summary
+  editorName.value = book.editorName
+  releaseYear.value = book.releaseYear
+  coverImage.value = book.coverImage
 })
 
 async function submit() {
-    const book = {
-        id: id,
-        userId: userId.value,
-        title: title.value,
-        categorie: categorie.value,
-        numberOfPages: numberOfPages.value,
-        extract: extract.value,
-        summary: summary.value,
-        writerName: writerName.value,
-        writerSurname: writerSurname.value,
-        editorName: editorName.value,
-        releaseYear: releaseYear.value,
-        coverImage: coverImage.value,
-    }
+  error.value = ''
+  const book = {
+    title: title.value,
+    genreId: genreId.value,
+    authorId: authorId.value,
+    numberOfPages: numberOfPages.value,
+    extract: extract.value,
+    summary: summary.value,
+    editorName: editorName.value,
+    releaseYear: releaseYear.value,
+    coverImage: coverImage.value,
+  }
+  try {
     await updateBook(id, book)
     router.push('/myBooks')
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
 }
-
-
 </script>
 <template>
-    <main class="page">
+  <main class="page">
     <router-link class="back" to="/myBooks">← Retour</router-link>
     <h1 class="page-title">Modifier un livre</h1>
     <div class="comment-form">
-        <form @submit.prevent="submit">
+      <form @submit.prevent="submit">
         <div>
-            <label class="field-label">Titre *</label><input class="field-input" v-model="title" required />
+          <label class="field-label">Titre *</label
+          ><input class="field-input" v-model="title" required />
         </div>
         <div>
-            <label class="field-label">Auteur *</label><input class="field-input" v-model="writerName" required />
-        </div>
-        <div><label class="field-label">Éditeur</label><input class="field-input" v-model="editorName" /></div>
-        <div>
-            <label class="field-label">Date de parution</label
-            ><input class="field-input" v-model="releaseYear"/>
-        </div>
-        <div>
-            <label class="field-label">Nombre de pages</label
-            ><input class="field-input" v-model="numberOfPages" type="number" min="0" />
+          <label class="field-label">Auteur *</label
+          ><select class="field-select" v-model="authorId" required>
+            <option v-for="author in authors" :key="author.id" :value="author.id">
+              {{ author.firstname }} {{ author.lastname }}
+            </option>
+          </select>
         </div>
         <div>
-            <label class="field-label">URL de la couverture</label
-            ><input class="field-input" v-model="coverImage" />
+          <label class="field-label">Éditeur</label
+          ><input class="field-input" v-model="editorName" />
         </div>
         <div>
-            <label class="field-label">Genre</label
-            ><select class="field-select" v-model="categorie">
-            <option v-for="genre in genres">{{ genre }}</option>
-            </select>
+          <label class="field-label">Date de parution</label
+          ><input class="field-input" v-model="releaseYear" />
         </div>
         <div>
-            <label class="field-label">Description</label
-            ><textarea class="field-textarea" rows="4" v-model="summary"></textarea>
+          <label class="field-label">Nombre de pages</label
+          ><input class="field-input" v-model="numberOfPages" type="number" min="0" />
         </div>
+        <div>
+          <label class="field-label">URL de la couverture</label
+          ><input class="field-input" v-model="coverImage" />
+        </div>
+        <div>
+          <label class="field-label">Genre</label
+          ><select class="field-select" v-model="genreId">
+            <option v-for="genre in genres" :key="genre.id" :value="genre.id">
+              {{ genre.name }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Description</label
+          ><textarea class="field-textarea" rows="4" v-model="summary"></textarea>
+        </div>
+        <p v-if="error" style="color: #b3261e">{{ error }}</p>
         <div class="actions">
-            <button class="btn-rust" type="submit">Modifier</button
-            ><router-link class="btn-ghost" to="/myBooks">Annuler</router-link>
+          <button class="btn-rust" type="submit">Modifier</button
+          ><router-link class="btn-ghost" to="/myBooks">Annuler</router-link>
         </div>
-        </form>
+      </form>
     </div>
-    </main>
+  </main>
 </template>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');

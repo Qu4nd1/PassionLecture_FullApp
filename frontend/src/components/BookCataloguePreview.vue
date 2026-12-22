@@ -10,8 +10,8 @@ const props = defineProps({
       <img :src="book.coverImage" :alt="book.title" />
     </div>
     <p class="title">{{ book.title }}</p>
-    <p class="author">{{ book.writerName }} {{ book.writerSurname }}</p>
-    <p class="rating">★ {{ rating }}</p>
+    <p class="author">{{ book.author?.firstname }} {{ book.author?.lastname }}</p>
+    <p class="rating" v-if="rating !== null">★ {{ rating }}</p>
   </RouterLink>
 </template>
 <style>

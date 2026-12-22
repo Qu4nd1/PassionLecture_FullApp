@@ -1,86 +1,114 @@
 <script setup>
 import { getGenres } from '@/services/GenreService'
+import { getAuthors } from '@/services/AuthorService'
 import { addBook } from '@/services/BookService'
+import { getErrorMessage } from '@/services/api'
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 const book = ref({
   title: '',
-  writerName: '',
+  authorId: null,
   editorName: '',
   releaseYear: '',
-  numberOfPage: '',
-  url: '',
+  numberOfPages: '',
+  coverImage: '',
+  genreId: null,
   summary: '',
 })
 
 const genres = ref([])
+const authors = ref([])
+const error = ref('')
 
 onMounted(async () => {
   const response = await getGenres()
-  console.log(response)
   genres.value = response.data
+  const responseAuthors = await getAuthors()
+  authors.value = responseAuthors.data
 })
 
 async function handleSubmit() {
-  await addBook(book.value)
+  error.value = ''
+  try {
+    await addBook(book.value)
+    router.push({ name: 'myBooks' })
+  } catch (e) {
+    error.value = getErrorMessage(e)
+  }
 }
 </script>
 <template>
-      <main class="page">
-        <a class="back" href="mes-livres.html">← Retour</a>
-        <h1 class="page-title">Ajouter un livre</h1>
-        <div class="comment-form">
-          <form @submit.prevent="handleSubmit">
-            <div>
-              <label class="field-label">Titre *</label>
-              <input v-model="book.title" type="text" class="field-input" required />
-            </div>
-            <div>
-              <label class="field-label">Auteur *</label
-              ><input v-model="book.writerName" type="text" class="field-input" required />
-            </div>
-            <div>
-              <label class="field-label">Éditeur</label
-              ><input v-model="book.editorName" type="editor" class="field-input" />
-            </div>
-            <div>
-              <label class="field-label">Année de parution</label
-              ><input
-                v-model="book.releaseYear"
-                type="text"
-                class="field-input"
-                placeholder="ex. 1942"
-              />
-            </div>
-            <div>
-              <label class="field-label">Nombre de pages</label
-              ><input v-model="book.numberOfPage" type="text" class="field-input" />
-            </div>
-            <div>
-              <label class="field-label">URL de la couverture</label
-              ><input v-model="book.url" class="field-input" type="url" />
-            </div>
-            <div>
-              <label class="field-label">Genre</label
-              ><select class="field-select">
-                <option v-for="genre in genres">{{ genre }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">Description</label>
-              <textarea
-                v-model="book.summary"
-                type="text"
-                class="field-textarea"
-                rows="4"
-              ></textarea>
-            </div>
-            <div class="actions">
-              <button class="btn-rust" type="submit">Ajouter</button
-              ><RouterLink to="/" class="btn-ghost">Annuler</RouterLink>
-            </div>
-          </form>
+  <main class="page">
+    <a class="back" href="mes-livres.html">← Retour</a>
+    <h1 class="page-title">Ajouter un livre</h1>
+    <div class="comment-form">
+      <form @submit.prevent="handleSubmit">
+        <div>
+          <label class="field-label">Titre *</label>
+          <input v-model="book.title" type="text" class="field-input" required />
         </div>
-      </main>
+        <div>
+          <label class="field-label">Auteur *</label
+          ><select v-model="book.authorId" class="field-select" required>
+            <option v-for="author in authors" :key="author.id" :value="author.id">
+              {{ author.firstname }} {{ author.lastname }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Éditeur</label
+          ><input v-model="book.editorName" type="text" class="field-input" required />
+        </div>
+        <div>
+          <label class="field-label">Année de parution</label
+          ><input
+            v-model="book.releaseYear"
+            type="text"
+            class="field-input"
+            required
+            placeholder="ex. 1942"
+          />
+        </div>
+        <div>
+          <label class="field-label">Nombre de pages</label
+          ><input v-model="book.numberOfPages" type="number" min="1" class="field-input" required />
+        </div>
+        <div>
+          <label class="field-label">URL de la couverture</label
+          ><input
+            v-model="book.coverImage"
+            class="field-input"
+            placeholder="/images/... ou https://..."
+          />
+        </div>
+        <div>
+          <label class="field-label">Genre</label
+          ><select v-model="book.genreId" class="field-select" required>
+            <option v-for="genre in genres" :key="genre.id" :value="genre.id">
+              {{ genre.name }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Description</label>
+          <textarea
+            v-model="book.summary"
+            type="text"
+            class="field-textarea"
+            rows="4"
+            required
+          ></textarea>
+        </div>
+        <p v-if="error" style="color: #b3261e">{{ error }}</p>
+        <div class="actions">
+          <button class="btn-rust" type="submit">Ajouter</button
+          ><RouterLink to="/" class="btn-ghost">Annuler</RouterLink>
+        </div>
+      </form>
+    </div>
+  </main>
 </template>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');

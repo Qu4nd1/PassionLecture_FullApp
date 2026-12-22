@@ -1,6 +1,7 @@
 <script setup>
 import { getBook } from '@/services/BookService'
-import { getRatingsFromBook } from '@/services/RatingService'
+import { getRatingsFromBook, addRating } from '@/services/RatingService'
+import { getErrorMessage } from '@/services/api'
 import CommentList from '@/components/CommentList.vue'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
@@ -19,7 +20,7 @@ onMounted(async () => {
     error.value = true
   }
 })
-onMounted(async () => {
+async function loadRatings() {
   try {
     const response = await getRatingsFromBook(route.params.id)
     ratings.value = response.data
@@ -27,7 +28,22 @@ onMounted(async () => {
     console.error('Ratings not found', e)
     error.value = true
   }
-})
+}
+onMounted(loadRatings)
+
+// formulaire "Laisser un avis"
+const newRating = ref({ rating: 5, comment: '' })
+const formError = ref('')
+async function handleSubmit() {
+  formError.value = ''
+  try {
+    await addRating(route.params.id, newRating.value)
+    newRating.value = { rating: 5, comment: '' }
+    await loadRatings()
+  } catch (e) {
+    formError.value = getErrorMessage(e)
+  }
+}
 </script>
 
 <template>
@@ -70,7 +86,7 @@ onMounted(async () => {
           </div>
           <div>
             <dt>Catégorie</dt>
-            <dd>{{ book.categorie }}</dd>
+            <dd>{{ book.genre?.name }}</dd>
           </div>
         </dl>
       </div>
@@ -79,27 +95,29 @@ onMounted(async () => {
       <CommentList :ratings="ratings" />
       <div class="comment-form">
         <h3>Laisser un avis</h3>
-        <form>
+        <form @submit.prevent="handleSubmit">
           <div>
             <label class="field-label">Votre note</label
-            ><select class="field-select">
+            ><select class="field-select" v-model.number="newRating.rating">
               <option>5</option>
               <option>4</option>
               <option>3</option>
               <option>2</option>
               <option>1</option>
-              <option>0</option>
             </select>
           </div>
           <div>
             <label class="field-label">Votre commentaire</label
             ><textarea
+              v-model="newRating.comment"
+              required
               class="field-textarea"
               rows="3"
               placeholder="Partagez votre avis sur ce livre…"
             ></textarea>
           </div>
-          <button class="btn-rust">Publier</button>
+          <p v-if="formError" style="color: #b3261e">{{ formError }}</p>
+          <button class="btn-rust" type="submit">Publier</button>
         </form>
       </div>
     </section>

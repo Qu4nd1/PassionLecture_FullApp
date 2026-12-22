@@ -38,7 +38,7 @@ function createGenre() {
     count++
     genresUpdated.value.push({
       id: count,
-      name: item,
+      name: item.name,
       active: false,
     })
   }
@@ -58,7 +58,7 @@ function updateActiveGenre(id) {
 function filterBooks(genre) {
   let filteredBooks = []
   for (let book of books.value) {
-    if (book.categorie === genre) {
+    if (book.genre?.name === genre) {
       filteredBooks.push(book)
     }
   }
