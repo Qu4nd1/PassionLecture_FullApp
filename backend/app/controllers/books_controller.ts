@@ -9,7 +9,12 @@ export default class BooksController {
    */
   async index({ response, request }: HttpContext) {
     const filter = request.input('search')
-    const query = Book.query().preload('author').preload('genre').orderBy('title')
+    const query = Book.query()
+      .preload('author')
+      .preload('genre')
+      .withAggregate('ratings', (q) => q.avg('rating').as('averageRating'))
+      .withCount('ratings', (q) => q.as('ratingsCount'))
+      .orderBy('title')
     if (filter) {
       query.where('title', 'LIKE', `%${filter}%`)
     }
@@ -23,6 +28,8 @@ export default class BooksController {
     const books = await Book.query()
       .preload('author')
       .preload('genre')
+      .withAggregate('ratings', (q) => q.avg('rating').as('averageRating'))
+      .withCount('ratings', (q) => q.as('ratingsCount'))
       .orderBy('createdAt', 'desc')
       .limit(5)
     return response.ok(books)
@@ -44,6 +51,8 @@ export default class BooksController {
     const book = await Book.query()
       .preload('author')
       .preload('genre')
+      .withAggregate('ratings', (q) => q.avg('rating').as('averageRating'))
+      .withCount('ratings', (q) => q.as('ratingsCount'))
       .where('id', params.id)
       .firstOrFail()
     return response.ok(book)

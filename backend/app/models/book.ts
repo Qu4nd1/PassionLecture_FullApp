@@ -7,6 +7,8 @@ import User from './user.ts'
 import Rating from './rating.ts'
 
 export default class Book extends BookSchema {
+  // send averageRating and ratingsCount (withAggregate/withCount) in the JSON, under "meta"
+  serializeExtras = true
   // 1 Book belongs to 1 Author
   @belongsTo(() => Author)
   declare author: BelongsTo<typeof Author>
